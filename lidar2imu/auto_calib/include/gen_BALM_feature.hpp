@@ -23,7 +23,7 @@
 
 #include "common/Lidar_parser_base.h"
 
-#define LIDAR_LASER_NUM 64
+#define LIDAR_LASER_NUM 16
 #define MAX_POINT_CLOUD_NUM 400000
 #define SCAN_LINE_CUT 30
 #define INTENSITY_THRESHOLD 35

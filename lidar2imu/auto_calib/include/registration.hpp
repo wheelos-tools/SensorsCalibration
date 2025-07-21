@@ -13,6 +13,8 @@
 #include <pcl/octree/octree_search.h>
 #include <pcl/point_cloud.h>
 
+#include "common/Lidar_parser_base.h"
+
 struct NDTParameter {
   double ndt_maxIterations = 50;
   double ndt_transformation_epsilon = 0.05;

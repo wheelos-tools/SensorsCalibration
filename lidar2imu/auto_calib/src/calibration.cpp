@@ -11,11 +11,11 @@
 #include "gen_BALM_feature.hpp"
 #include "logging.hpp"
 
-Calibrator::Calibrator(){
+Calibrator::Calibrator() {
 
 };
 
-Calibrator::~Calibrator(){
+Calibrator::~Calibrator() {
 
 };
 
@@ -114,12 +114,15 @@ void Calibrator::Calibration(const std::string lidar_path,
       int real_frmIdx = start + frmIdx * step;
       std::string lidar_file_name =
           lidar_path + lidar_files_[real_frmIdx] + ".pcd";
+      pcl::PointCloud<ApolloPointXYZIT>::Ptr apollo_cloud(
+          new pcl::PointCloud<ApolloPointXYZIT>);
       pcl::PointCloud<LidarPointXYZIRT>::Ptr cloud(
           new pcl::PointCloud<LidarPointXYZIRT>);
-      if (pcl::io::loadPCDFile(lidar_file_name, *cloud) < 0) {
+      if (pcl::io::loadPCDFile(lidar_file_name, *apollo_cloud) < 0) {
         std::cout << "cannot open pcd_file: " << lidar_file_name << "\n";
         exit(1);
       }
+      convert_pointcloud(*apollo_cloud, *cloud);
       pcl::PointCloud<pcl::PointXYZI>::Ptr pl_corn(
           new pcl::PointCloud<pcl::PointXYZI>);
       pcl::PointCloud<pcl::PointXYZI>::Ptr pl_surf(
@@ -243,8 +246,8 @@ void Calibrator::SaveStitching(const Eigen::Matrix4d transform,
       new pcl::octree::OctreePointCloudSearch<pcl::PointXYZI>(0.3));
 
   all_octree->setInputCloud(all_cloud);
-  pcl::PointCloud<pcl::PointXYZI>::Ptr cloud(
-      new pcl::PointCloud<pcl::PointXYZI>);
+  pcl::PointCloud<ApolloPointXYZIT>::Ptr cloud(
+      new pcl::PointCloud<ApolloPointXYZIT>);
   for (size_t i = 0; i < lidar_files_.size(); i++) {
     std::string lidar_file_name = lidar_path_ + lidar_files_[i] + ".pcd";
     if (pcl::io::loadPCDFile(lidar_file_name, *cloud) < 0) {
@@ -263,7 +266,7 @@ void Calibrator::SaveStitching(const Eigen::Matrix4d transform,
       dst_pt.x = p_res(0);
       dst_pt.y = p_res(1);
       dst_pt.z = p_res(2);
-      dst_pt.intensity = src_pt.intensity;
+      dst_pt.intensity = static_cast<float>(src_pt.intensity);
       if (!all_octree->isVoxelOccupiedAtPoint(dst_pt)) {
         all_octree->addPointToCloud(dst_pt, all_cloud);
       }

@@ -37,6 +37,19 @@ struct RGB {
 RGB GreyToColorMix(int val);
 #endif
 
+struct MyPointXYZI {
+  float x;
+  float y;
+  float z;
+  uint32_t intensity;
+  double timestamp;
+  EIGEN_MAKE_ALIGNED_OPERATOR_NEW
+} EIGEN_ALIGN16;
+POINT_CLOUD_REGISTER_POINT_STRUCT(MyPointXYZI,
+                                  (float, x, x)(float, y, y)(float, z, z)(
+                                      uint32_t, intensity,
+                                      intensity)(double, timestamp, timestamp))
+
 int main(int argc, char **argv) {
     size_t beginIndex = 0;
     if (argc < 3 ) {
@@ -239,8 +252,8 @@ bool ReadLidarPoses(const std::string &lidar_pose_file,
 
 void ProcessSingleFrame(const std::string &pcdName,
                         const Eigen::Matrix4d &lidarPose) {
-    pcl::PointCloud<pcl::PointXYZI>::Ptr cloudLidar(
-        new pcl::PointCloud<pcl::PointXYZI>);
+    pcl::PointCloud<MyPointXYZI>::Ptr cloudLidar(
+        new pcl::PointCloud<MyPointXYZI>);
     if (pcl::io::loadPCDFile(pcdName, *cloudLidar) != 0) {
         return;
     }

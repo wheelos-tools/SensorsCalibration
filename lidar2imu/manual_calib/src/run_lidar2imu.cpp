@@ -58,6 +58,19 @@ struct PointCloudBbox {
   int max_z = 0;
 };
 
+struct MyPointXYZI {
+  float x;
+  float y;
+  float z;
+  uint32_t intensity;
+  double timestamp;
+  EIGEN_MAKE_ALIGNED_OPERATOR_NEW
+} EIGEN_ALIGN16;
+POINT_CLOUD_REGISTER_POINT_STRUCT(MyPointXYZI,
+                                  (float, x, x)(float, y, y)(float, z, z)(
+                                      uint32_t, intensity,
+                                      intensity)(double, timestamp, timestamp))
+
 pcl::PointCloud<pcl::PointXYZI>::Ptr
     cloudLidar(new pcl::PointCloud<pcl::PointXYZI>);
 ;
@@ -267,6 +280,7 @@ void LoadLidarPCDs(const std::string &pcds_dir,
                    std::vector<Eigen::Matrix4d> &lidar_poses) {
   if (lidar_poses_ori.size() == 0)
     return;
+  pcl::PointCloud<MyPointXYZI>::Ptr my_cloud(new pcl::PointCloud<MyPointXYZI>);
   pcl::PointCloud<pcl::PointXYZI>::Ptr cloud(
       new pcl::PointCloud<pcl::PointXYZI>);
   pcl::PointCloud<pcl::PointXYZI>::Ptr filter_cloud(
@@ -280,10 +294,25 @@ void LoadLidarPCDs(const std::string &pcds_dir,
       continue;
     std::string lidar_file_name = pcds_dir + "/" + timestamp[i] + ".pcd";
     if (is_exists(lidar_file_name)) {
-      if (pcl::io::loadPCDFile(lidar_file_name, *cloud) < 0) {
+      if (pcl::io::loadPCDFile(lidar_file_name, *my_cloud) < 0) {
         std::cout << "can not open " << lidar_file_name << std::endl;
         continue;
       }
+      for (const auto &src_pt : my_cloud->points) {
+        if (!std::isfinite(src_pt.x) || !std::isfinite(src_pt.y) ||
+            !std::isfinite(src_pt.z))
+          continue;
+        pcl::PointXYZI dst_pt;
+        dst_pt.x = src_pt.x;
+        dst_pt.y = src_pt.y;
+        dst_pt.z = src_pt.z;
+        dst_pt.intensity = static_cast<float>(src_pt.intensity);
+        // dst_pt.timestamp = src_pt.timestamp;
+        cloud->points.push_back(dst_pt);
+      }
+      cloud->width = cloud->points.size();
+      cloud->height = 1;
+      cloud->is_dense = true;
     } else
       continue;
 
@@ -328,9 +357,10 @@ int ProcessLidarFrame(const std::vector<pcl::PointCloud<pcl::PointXYZI>> &pcds,
 
       double min_x, min_y, min_z, max_x, max_y, max_z;
       all_octree->getBoundingBox(min_x, min_y, min_z, max_x, max_y, max_z);
-      bool isInBox = (dst_pt.x >= min_x && dst_pt.x <= max_x) && (dst_pt.y >= min_y && dst_pt.y <= max_y) && (dst_pt.z >= min_z && dst_pt.z <= max_z);
-      if (!isInBox || !all_octree->isVoxelOccupiedAtPoint(dst_pt))
-      {
+      bool isInBox = (dst_pt.x >= min_x && dst_pt.x <= max_x) &&
+                     (dst_pt.y >= min_y && dst_pt.y <= max_y) &&
+                     (dst_pt.z >= min_z && dst_pt.z <= max_z);
+      if (!isInBox || !all_octree->isVoxelOccupiedAtPoint(dst_pt)) {
         all_octree->addPointToCloud(dst_pt, cloudLidar);
       }
     }

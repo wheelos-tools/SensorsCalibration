@@ -72,6 +72,8 @@ void Registrator::LoadLidarPCDs(const std::string &pcds_dir) {
   pcds_ng_cloud_.reserve(timestamp_.size());
   pcds_ng_cloud_.resize(timestamp_.size());
   pcds_.resize(timestamp_.size());
+  pcl::PointCloud<ApolloPointXYZIT>::Ptr apollo_cloud(
+      new pcl::PointCloud<ApolloPointXYZIT>);
   pcl::PointCloud<pcl::PointXYZI>::Ptr cloud(
       new pcl::PointCloud<pcl::PointXYZI>);
   pcl::PointCloud<pcl::PointXYZI>::Ptr filter_cloud(
@@ -96,10 +98,11 @@ void Registrator::LoadLidarPCDs(const std::string &pcds_dir) {
   PlaneParam plane;
   for (size_t i = 0; i < timestamp_.size(); ++i) {
     std::string lidar_file_name = pcds_dir + "/" + timestamp_[i] + ".pcd";
-    if (pcl::io::loadPCDFile(lidar_file_name, *cloud) < 0) {
+    if (pcl::io::loadPCDFile(lidar_file_name, *apollo_cloud) < 0) {
       LOGW("can not open %s", lidar_file_name);
       return;
     }
+    convert_pointcloud(*apollo_cloud, *cloud);
     pcds_[i] = *cloud;
     GroundPlaneExtraction(cloud, g_cloud, ng_cloud, plane);
 

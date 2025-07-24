@@ -72,9 +72,13 @@ inline void convert_pointcloud(const pcl::PointCloud<ApolloPointXYZIT> &src,
     } else {
       angle = pt.z > 0 ? 90.0f : -90.0f; // Handle vertical points
     }
+    // std::vector<float> ring_angles = {
+    //     -16.0f, -14.0f, -12.0f, -10.0f, -8.0f, -6.0f, -4.0f, -2.0f,
+    //     0.0f,   2.0f,   4.0f,   6.0f,   8.0f,  10.0f, 12.0f, 14.0f};
     std::vector<float> ring_angles = {
-        -16.0f, -14.0f, -12.0f, -10.0f, -8.0f, -6.0f, -4.0f, -2.0f,
-        0.0f,   2.0f,   4.0f,   6.0f,   8.0f,  10.0f, 12.0f, 14.0f};
+    14.0f, 12.0f, 10.0f, 8.0f, 6.0f, 4.0f, 2.0f, 0.0f,
+    -2.0f, -4.0f, -6.0f, -8.0f, -10.0f, -12.0f, -14.0f, -16.0f
+    };
     uint16_t ring = 0;
     float min_diff = std::numeric_limits<float>::max();
     for (size_t i = 0; i < ring_angles.size(); ++i) {

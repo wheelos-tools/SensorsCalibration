@@ -8,7 +8,6 @@ from record_msg.parser import PointCloudParser
 from google.protobuf.json_format import MessageToDict
 import datetime
 
-
 @click.group()
 def main():
     """main"""
@@ -129,11 +128,11 @@ def extract(
         return low
 
     # TODO(All): merge records or detect the real order of records
-    files = [
+    files = sorted([
         f
         for f in [os.path.join(input_path, x) for x in os.listdir(input_path)]
         if os.path.isfile(f)
-    ]
+    ])
     pose_out_file = open(pathlib.Path(output_dir) / 'pose.txt', 'w')
     pointcloud_parser = PointCloudParser(
         pathlib.Path(output_dir) / 'pcds', True, '.pcd')
@@ -182,9 +181,12 @@ def extract(
                         # 格式化写入文件（匹配OpenCalib格式）
                         line = ''.join([
                             f'{time_str} ',
-                            ' '.join(
-                                [f'{x: .9f}' for r in rot_matrix for x in r]),
-                            f' {x_offset: .9f} {y_offset: .9f} {z_offset: .9f}\n',
+                            ' '.join([f'{i: .9f}' for i in rot_matrix[0]]),
+                            f' {x_offset: .9f} ',
+                            ' '.join([f'{i: .9f}' for i in rot_matrix[1]]),
+                            f' {y_offset: .9f} ',
+                            ' '.join([f'{i: .9f}' for i in rot_matrix[2]]),
+                            f' {z_offset: .9f}\n',
                         ])
                         pose_out_file.write(line)
                         pc_comsumed_idx = idx

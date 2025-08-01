@@ -40,18 +40,18 @@ int main(int argc, char **argv) {
   LOGI("Load extrinsic!");
   // convert to lidar 2 imu
   Eigen::Matrix4d lidar2imu_extrinsic = json_param.inverse().eval();
-  std::cout << json_param << std::endl;
+  // std::cout << json_param << std::endl;
   Eigen::Matrix4d transform = Eigen::Matrix4d::Identity();
-  // Registrator registrator;
-  // registrator.LoadOdometerData(poses_path, lidar2imu);
-  // registrator.LoadLidarPCDs(lidar_pcds_dir);
-  // registrator.RegistrationByGroundPlane(transform);
-  // registrator.RegistrationByVoxelOccupancy(transform);
-  // registrator.SaveStitching(stitching_path);
-  // std::cout << "the calibration result is " << std::endl;
-  // std::cout << transform << std::endl;
-  Calibrator calibrator;
-  calibrator.Calibration(lidar_pcds_dir, poses_path, lidar2imu_extrinsic);
+  Registrator registrator;
+  registrator.LoadOdometerData(poses_path, lidar2imu_extrinsic);
+  registrator.LoadLidarPCDs(lidar_pcds_dir);
+  registrator.RegistrationByGroundPlane(transform);
+  registrator.RegistrationByVoxelOccupancy(transform);
+  registrator.SaveStitching(stitching_path);
+  std::cout << "the calibration result is " << std::endl;
+  std::cout << transform << std::endl;
+  // Calibrator calibrator;
+  // calibrator.Calibration(lidar_pcds_dir, poses_path, lidar2imu_extrinsic);
 
   return 0;
 }
